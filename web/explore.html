@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kota Sukamaju — Jelajah bareng Dimas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2310141d'/><circle cx='16' cy='16' r='9' fill='%23f5c451'/></svg>">
+<style>
+  :root {
+    --glass: rgba(13, 17, 26, 0.72);
+    --glass-strong: rgba(13, 17, 26, 0.86);
+    --glass-hover: rgba(255, 255, 255, 0.12);
+    --line: rgba(255, 255, 255, 0.14);
+    --line-bright: rgba(255, 255, 255, 0.26);
+    --gold: #f5c451;
+    --gold-soft: rgba(245, 196, 81, 0.18);
+    --emerald: #34d399;
+    --sky: #60a5fa;
+    --coral: #f87171;
+    --text: #f3f5f9;
+    --muted: rgba(226, 232, 240, 0.72);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    --blur: blur(14px);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #090c12;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    touch-action: none; overscroll-behavior: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  #c { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    box-shadow: var(--shadow);
+  }
+
+  /* ==================== TOP BAR (Minimal Open-World HUD) ==================== */
+  #topbar {
+    position: fixed;
+    top: calc(14px + var(--safe-t));
+    left: calc(16px + var(--safe-l));
+    right: calc(16px + var(--safe-r));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  /* Top-Left Brand + Live Clock + Zone Pill */
+  #hud-brand {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 14px 0 10px;
+    border-radius: 999px;
+  }
+  .brand-mark {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, #f5c451, #e08e24);
+    color: #141820;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(245, 196, 81, 0.35);
+  }
+  .brand-title {
+    font-size: 13px; font-weight: 800; letter-spacing: 0.7px;
+    text-transform: uppercase; color: #fff; white-space: nowrap;
+  }
+  .hud-sep {
+    width: 1px; height: 16px; background: var(--line); flex-shrink: 0;
+  }
+  #wibClock {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 700; color: var(--gold);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  #wibClock .phase {
+    color: var(--muted); font-weight: 600; font-size: 12px;
+  }
+  #zoneTag {
+    display: none;
+    font-size: 12px; font-weight: 600; color: #e2e8f0;
+    max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #zoneTag.show { display: inline-block; }
+
+  /* Top-Right Sleek Icon Toolbar */
+  #actions {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+  }
+  .act-btn {
+    height: 34px; padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(243, 245, 249, 0.88);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 100ms ease;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+  .act-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .act-btn:hover { background: var(--glass-hover); color: #fff; }
+  .act-btn:active { transform: scale(0.95); }
+  .act-btn.on {
+    background: var(--gold-soft);
+    border-color: rgba(245, 196, 81, 0.45);
+    color: var(--gold);
+  }
+  .act-btn.icon-only { width: 34px; padding: 0; }
+
+  #btnExitTop {
+    display: none;
+    background: rgba(239, 68, 68, 0.88);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.22);
+    padding: 0 13px;
+  }
+  #btnExitTop:hover { background: rgba(239, 68, 68, 1); }
+  body.in-interior #btnExitTop { display: inline-flex; }
+  body.in-interior #map, body.in-interior #btnMap { display: none !important; }
+
+  /* ==================== CONTROLS POPOVER (Toggleable via ? or K) ==================== */
+  #hint {
+    position: fixed;
+    top: calc(66px + var(--safe-t));
+    right: calc(16px + var(--safe-r));
+    width: 292px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    z-index: 30;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  #hint.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .hint-title {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.9px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 10px;
+  }
+  #hint-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 7px 12px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 21px; padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff; font-family: inherit; font-weight: 700; font-size: 10.5px;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  /* ==================== GTA-STYLE RADAR MINIMAP (Bottom-Left) ==================== */
+  #map {
+    position: fixed;
+    left: calc(16px + var(--safe-l));
+    bottom: calc(16px + var(--safe-b));
+    padding: 6px;
+    border-radius: 22px;
+    z-index: 22;
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+  #map.hidden {
+    opacity: 0; transform: translateY(12px) scale(0.94); pointer-events: none;
+  }
+  .radar-wrap {
+    position: relative;
+    width: 164px; height: 164px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #141c24;
+  }
+  #mini {
+    display: block;
+    width: 100%; height: 100%;
+  }
+  .radar-north {
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(13, 17, 26, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--gold); font-size: 9.5px; font-weight: 800; letter-spacing: 0.6px;
+    pointer-events: none;
+  }
+
+  /* ==================== SLIDE-OVER FAST-TRAVEL DRAWER ==================== */
+  #list {
+    position: fixed;
+    top: calc(66px + var(--safe-t));
+    right: calc(16px + var(--safe-r));
+    width: 278px;
+    max-height: calc(100vh - 90px - var(--safe-t) - var(--safe-b));
+    border-radius: 18px;
+    padding: 12px;
+    z-index: 32;
+    display: flex; flex-direction: column;
+    opacity: 0;
+    transform: translateX(18px);
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #list.open {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  #list-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 2px 4px 10px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  #list-head span {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--gold);
+  }
+  #places {
+    overflow-y: auto;
+    padding-right: 4px;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  #places::-webkit-scrollbar { width: 5px; }
+  #places::-webkit-scrollbar-track { background: transparent; }
+  #places::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+  #list button.place-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; text-align: left;
+    margin: 2px 0; padding: 8px 11px;
+    border: 1px solid transparent; border-radius: 10px;
+    background: transparent; color: rgba(243, 245, 249, 0.86);
+    cursor: pointer; font-size: 12.5px; font-weight: 600;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    touch-action: manipulation;
+  }
+  #list button.place-btn::after {
+    content: '›'; font-size: 15px; opacity: 0.35; transition: transform 120ms ease, opacity 120ms ease;
+  }
+  #list button.place-btn:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+  #list button.place-btn:hover::after { opacity: 0.85; transform: translateX(2px); }
+  #list button.place-btn.active {
+    background: var(--gold-soft);
+    border-color: rgba(245, 196, 81, 0.38);
+    color: var(--gold); font-weight: 700;
+  }
+  #list button.place-btn.active::after { opacity: 1; color: var(--gold); }
+  .close-x {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); color: var(--muted);
+    width: 24px; height: 24px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: background 120ms ease, color 120ms ease;
+  }
+  .close-x:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+  /* ==================== NON-OBSTRUCTING TOP-CENTER SUBTITLE BAR ==================== */
+  #subtitle-bar {
+    position: fixed;
+    top: calc(64px + var(--safe-t));
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(13, 17, 26, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+    display: flex; align-items: center; gap: 8px;
+    z-index: 24;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+  #subtitle-bar.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  #subtitle-bar.scared {
+    border-color: rgba(248, 113, 113, 0.45);
+    background: rgba(28, 14, 22, 0.84);
+  }
+  #subName {
+    flex-shrink: 0;
+    font-size: 11.5px; font-weight: 800; color: var(--gold);
+    white-space: nowrap;
+  }
+  #subtitle-bar.scared #subName { color: #fca5a5; }
+  #subText {
+    font-size: 12px; font-weight: 600; color: #f3f5f9;
+    line-height: 1.32;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  body.cinema-mode #subtitle-bar { opacity: 0 !important; }
+
+  /* ==================== COMPANION INTERACTIVE DIALOG BOX ==================== */
+  #comp-dialog {
+    display: none;
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + var(--safe-b));
+    transform: translateX(-50%);
+    width: min(470px, calc(100vw - 32px));
+    padding: 14px 16px 13px;
+    border-radius: 18px;
+    z-index: 45;
+    background: var(--glass-strong);
+    border: 1px solid rgba(245, 196, 81, 0.42);
+    pointer-events: auto;
+  }
+  #comp-dialog.open {
+    display: block;
+  }
+  .cd-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .cd-name {
+    font-size: 13px; font-weight: 800; color: var(--gold); letter-spacing: 0.2px;
+  }
+  .cd-tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08); color: var(--muted);
+  }
+  .cd-tag.scared {
+    background: rgba(239, 68, 68, 0.22); color: #fca5a5;
+  }
+  .cd-text {
+    font-size: 13px; line-height: 1.48; color: #f3f5f9; margin: 0 0 12px;
+  }
+  .cd-btns {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .cd-btn {
+    flex: 1 1 170px;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: background 130ms ease, border-color 130ms ease, transform 120ms ease;
+    text-align: left;
+  }
+  .cd-btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+  .cd-btn.primary {
+    background: rgba(245, 196, 81, 0.22);
+    border-color: rgba(245, 196, 81, 0.5);
+    color: #ffe8a3;
+  }
+  .cd-btn.primary:hover { background: rgba(245, 196, 81, 0.34); }
+  .cd-btn.wait-btn {
+    background: rgba(96, 165, 250, 0.20);
+    border-color: rgba(96, 165, 250, 0.45);
+    color: #bfdbfe;
+  }
+  .cd-btn.wait-btn:hover { background: rgba(96, 165, 250, 0.32); }
+  .cd-btn.leave-btn {
+    background: rgba(248, 113, 113, 0.16);
+    border-color: rgba(248, 113, 113, 0.38);
+    color: #fecaca;
+  }
+  .cd-btn.leave-btn:hover { background: rgba(248, 113, 113, 0.28); }
+  .cd-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 20px; height: 20px; border-radius: 6px;
+    background: rgba(0, 0, 0, 0.35); color: var(--gold);
+    font-size: 11px; font-weight: 800;
+  }
+  body.cinema-mode #comp-dialog { opacity: 0 !important; pointer-events: none !important; }
+
+  /* ==================== COMPACT LOCATION INFO CARD (Bottom-Right) ==================== */
+  #info {
+    position: fixed;
+    right: calc(16px + var(--safe-r));
+    bottom: calc(16px + var(--safe-b));
+    width: 332px;
+    max-width: calc(100vw - 220px);
+    padding: 13px 15px;
+    border-radius: 16px;
+    display: none;
+    z-index: 20;
+    border-left: 3px solid var(--gold);
+    transition: opacity 160ms ease;
+  }
+  body.drawer-open #info { opacity: 0; pointer-events: none; }
+  #info-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 4px;
+  }
+  #info h2 {
+    margin: 0; font-size: 14.5px; font-weight: 800; color: #fff; letter-spacing: 0.1px;
+  }
+  #info p {
+    margin: 0; font-size: 12px; line-height: 1.48; color: var(--muted);
+  }
+  #info p.ide {
+    margin-top: 7px; padding: 6px 9px; border-radius: 9px;
+    background: rgba(96, 165, 250, 0.11);
+    border: 1px solid rgba(96, 165, 250, 0.22);
+    color: #bae6fd; font-size: 11.5px; line-height: 1.4;
+  }
+  #btnCloseInfo {
+    flex-shrink: 0; width: 22px; height: 22px; border-radius: 7px;
+    border: 0; background: rgba(255, 255, 255, 0.08); color: var(--muted);
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  #btnCloseInfo:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+  #btnDoor {
+    display: none; margin-top: 10px; width: 100%;
+    padding: 8px 14px; border-radius: 10px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.88), rgba(5, 150, 105, 0.92));
+    color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: filter 120ms ease, transform 100ms ease;
+    touch-action: manipulation;
+  }
+  #btnDoor:hover { filter: brightness(1.1); }
+  #btnDoor:active { transform: scale(0.98); }
+
+  /* ==================== FLOATING KEYCAP ACTION PROMPTS ==================== */
+  #float-prompts {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26px + var(--safe-b));
+    transform: translateX(-50%);
+    z-index: 26;
+    display: flex; gap: 10px; align-items: center; justify-content: center;
+    pointer-events: none; max-width: calc(100vw - 24px); flex-wrap: wrap;
+  }
+  .prompt-pill {
+    display: none; pointer-events: auto;
+    align-items: center; gap: 8px;
+    height: 40px; padding: 0 15px 0 8px;
+    border-radius: 999px;
+    background: var(--glass-strong);
+    border: 1px solid var(--line-bright);
+    color: #fff; font-size: 12.5px; font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    touch-action: manipulation; white-space: nowrap;
+    transition: transform 120ms ease, border-color 140ms ease, background 140ms ease;
+  }
+  .prompt-pill:hover { transform: translateY(-1px); background: rgba(24, 30, 44, 0.94); }
+  .prompt-pill:active { transform: scale(0.96); }
+  .prompt-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    font-size: 11px; font-weight: 900; color: #0e121a;
+  }
+  #btnGreet { border-color: rgba(52, 211, 153, 0.55); }
+  #btnGreet .prompt-key { background: var(--emerald); }
+  #btnInvite { border-color: rgba(96, 165, 250, 0.55); }
+  #btnInvite .prompt-key { background: var(--sky); }
+  #btnRide { border-color: rgba(245, 196, 81, 0.55); }
+  #btnRide .prompt-key { background: var(--gold); }
+
+  body.driving #float-prompts, body.in-interior #float-prompts { display: none !important; }
+  body.driving #info { display: none !important; }
+
+  /* ==================== AUTOMOTIVE DIGITAL SPEEDOMETER (Bottom-Right) ==================== */
+  #speedo {
+    display: none;
+    position: fixed;
+    right: calc(18px + var(--safe-r));
+    bottom: calc(18px + var(--safe-b));
+    z-index: 28;
+    padding: 12px 16px;
+    border-radius: 20px;
+    gap: 14px;
+    align-items: center;
+    border: 1px solid rgba(245, 196, 81, 0.35);
+  }
+  body.driving #speedo { display: flex; }
+
+  .sp-dial {
+    position: relative;
+    width: 72px; height: 72px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .sp-dial svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transform: rotate(135deg);
+  }
+  .sp-dial circle {
+    fill: none; stroke-width: 6; stroke-linecap: round;
+  }
+  .sp-track { stroke: rgba(255, 255, 255, 0.12); }
+  #spArc {
+    stroke: var(--gold);
+    stroke-dasharray: 150 220;
+    stroke-dashoffset: 150;
+    transition: stroke-dashoffset 80ms linear, stroke 140ms ease;
+  }
+  .sp-center {
+    display: flex; flex-direction: column; align-items: center; margin-top: 4px;
+  }
+  #spVal {
+    font-size: 24px; font-weight: 900; color: #fff; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  #spUnit {
+    font-size: 8.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.7px; margin-top: 2px;
+  }
+  #spMeta { display: flex; flex-direction: column; gap: 3px; min-width: 104px; }
+  #spName { font-size: 13px; font-weight: 800; color: #fff; }
+  #spTag {
+    display: inline-flex; align-items: center; width: fit-content;
+    padding: 2px 7px; border-radius: 6px;
+    background: rgba(96, 165, 250, 0.16); color: #93c5fd;
+    font-size: 10.5px; font-weight: 700;
+  }
+  #spTag.drift {
+    background: rgba(251, 146, 60, 0.24); color: #fdba74;
+  }
+  .drv-btns { display: flex; gap: 6px; margin-top: 5px; }
+  .drv-btn {
+    height: 28px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff; font-size: 11px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .drv-btn:hover { background: rgba(255, 255, 255, 0.18); border-color: var(--line-bright); }
+  #btnExitRide { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+  #btnExitRide:hover { background: rgba(239, 68, 68, 0.42); color: #fff; }
+
+  /* ==================== CINEMA / B-ROLL LETTERBOX MODE (C) ==================== */
+  #cinema-top, #cinema-bot {
+    position: fixed; left: 0; right: 0; height: 9.5vh;
+    background: #05070b; z-index: 60; pointer-events: none;
+    transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #cinema-top { top: 0; transform: translateY(-102%); }
+  #cinema-bot { bottom: 0; transform: translateY(102%); }
+  body.cinema-mode #cinema-top, body.cinema-mode #cinema-bot { transform: translateY(0); }
+  body.cinema-mode #topbar,
+  body.cinema-mode #map,
+  body.cinema-mode #list,
+  body.cinema-mode #info,
+  body.cinema-mode #hint,
+  body.cinema-mode #float-prompts,
+  body.cinema-mode #speedo,
+  body.cinema-mode #touch-ui { opacity: 0 !important; pointer-events: none !important; transition: opacity 280ms ease; }
+  #cinema-toast {
+    position: fixed; left: 50%; bottom: calc(11vh + 10px); transform: translateX(-50%);
+    z-index: 65; padding: 7px 14px; border-radius: 999px;
+    background: rgba(13, 17, 26, 0.78); border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.9); font-size: 12px; font-weight: 700; letter-spacing: 0.3px;
+    opacity: 0; pointer-events: none; transition: opacity 280ms ease;
+    backdrop-filter: blur(10px);
+  }
+  #cinema-toast.show { opacity: 1; }
+  #btnWeather.on { background: rgba(96, 165, 250, 0.22); border-color: rgba(96, 165, 250, 0.55); color: #93c5fd; }
+
+  /* ==================== SCREEN FADE ==================== */
+  #fade {
+    position: fixed; inset: 0; background: #090c12; opacity: 0; pointer-events: none;
+    transition: opacity 150ms ease; z-index: 90;
+  }
+  #fade.on { opacity: 1; }
+
+  /* ==================== TOUCH CONTROLS (Sleek Translucent Mobile Pad) ==================== */
+  #touch-ui { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 15; }
+  body.touch-mode #touch-ui { display: block; }
+
+  #joy {
+    position: absolute; left: calc(20px + var(--safe-l)); bottom: calc(22px + var(--safe-b));
+    width: 116px; height: 116px; border-radius: 50%; pointer-events: auto; touch-action: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(13, 17, 26, 0.54) 75%);
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #joy-knob {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(245, 196, 81, 0.92));
+    border: 2px solid rgba(13, 17, 26, 0.45);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+    transform: translate(0px, 0px);
+    will-change: transform;
+  }
+  #btnSprint, #btnJump {
+    position: absolute; right: calc(20px + var(--safe-r)); bottom: calc(26px + var(--safe-b));
+    width: 60px; height: 60px; border-radius: 50%; pointer-events: auto; touch-action: manipulation;
+    background: var(--glass); border: 1.5px solid rgba(255, 255, 255, 0.24); color: #fff;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer;
+  }
+  #btnJump { bottom: calc(98px + var(--safe-b)); border-color: rgba(245, 196, 81, 0.55); }
+  #btnJump:active { background: var(--gold-soft); transform: scale(0.93); }
+  #btnSprint span.ico, #btnJump span.ico { font-size: 17px; line-height: 1; }
+  #btnSprint.on {
+    border-color: var(--gold); background: var(--gold-soft); color: var(--gold);
+  }
+
+  /* ==================== MOBILE / COMPACT RESPONSIVE MODE ==================== */
+  @media (max-width: 860px), (max-height: 540px) {
+    #topbar {
+      top: calc(10px + var(--safe-t));
+      left: calc(10px + var(--safe-l));
+      right: calc(10px + var(--safe-r));
+      gap: 6px;
+    }
+    #hud-brand { height: 36px; padding: 0 10px 0 7px; gap: 7px; }
+    .brand-mark { width: 22px; height: 22px; }
+    .brand-title { font-size: 11px; letter-spacing: 0.4px; }
+    #wibClock { font-size: 11px; gap: 4px; }
+    #wibClock .phase, #zoneTag, .hud-sep.zone-sep { display: none !important; }
+    #actions { gap: 2px; padding: 3px; }
+    .act-btn { height: 30px; width: 30px; padding: 0; }
+    .act-btn .lbl { display: none; }
+    #btnExitTop { width: auto; padding: 0 10px; }
+    #btnExitTop .lbl { display: inline; font-size: 11px; }
+    #btnHelp { display: none; }
+
+    /* Mobile Radar collapses cleanly to top-right when toggled via Map button */
+    #map {
+      left: auto; bottom: auto;
+      top: calc(54px + var(--safe-t));
+      right: calc(10px + var(--safe-r));
+      padding: 5px; border-radius: 18px;
+      opacity: 0; transform: translateY(-8px) scale(0.95); pointer-events: none;
+    }
+    #map.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .radar-wrap { width: 152px; height: 152px; border-radius: 13px; }
+
+    #list {
+      top: calc(54px + var(--safe-t));
+      right: calc(10px + var(--safe-r));
+      width: min(260px, calc(100vw - 20px));
+      max-height: calc(100vh - 76px - var(--safe-t) - var(--safe-b));
+    }
+
+    #info {
+      top: calc(54px + var(--safe-t)); bottom: auto;
+      left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r));
+      width: auto; max-width: 440px; padding: 10px 12px;
+    }
+    #info h2 { font-size: 13.5px; }
+    #info p { font-size: 11.5px; }
+
+    #float-prompts { bottom: calc(154px + var(--safe-b)); gap: 8px; }
+    .prompt-pill { height: 36px; font-size: 12px; padding: 0 13px 0 6px; }
+    .prompt-key { width: 22px; height: 22px; font-size: 10px; }
+
+    #speedo {
+      right: auto; left: 50%; transform: translateX(-50%);
+      bottom: calc(14px + var(--safe-b));
+      padding: 8px 12px; gap: 10px; border-radius: 16px;
+    }
+    .sp-dial { width: 58px; height: 58px; }
+    #spVal { font-size: 20px; }
+    #spMeta { min-width: 88px; }
+    #spName { font-size: 11.5px; }
+  }
+
+  @media (max-height: 540px) and (min-width: 520px) {
+    #joy { width: 96px; height: 96px; left: calc(14px + var(--safe-l)); bottom: calc(14px + var(--safe-b)); }
+    #joy-knob { width: 40px; height: 40px; }
+    #btnSprint, #btnJump { width: 50px; height: 50px; right: calc(14px + var(--safe-r)); bottom: calc(14px + var(--safe-b)); font-size: 8.5px; }
+    #btnJump { bottom: calc(74px + var(--safe-b)); }
+    #info {
+      top: auto; bottom: calc(10px + var(--safe-b));
+      left: calc(124px + var(--safe-l)); right: calc(78px + var(--safe-r));
+      padding: 7px 11px;
+    }
+    #info p.ide { display: none; }
+    body.in-interior #btnDoor { display: none !important; }
+  }
+</style></head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- Minimal Modern Top Bar -->
+<div id="topbar">
+  <div id="hud-brand" class="glass">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L3 9v12h6v-7h6v7h6V9l-9-7z"/></svg>
+    </div>
+    <span class="brand-title">Sukamaju</span>
+    <span class="hud-sep"></span>
+    <div id="wibClock" title="Waktu asli WIB (UTC+7)">
+      <span id="wibIcon">☀️</span>
+      <span id="wibTime">--:-- WIB</span>
+      <span id="wibPhase" class="phase"></span>
+    </div>
+    <span class="hud-sep zone-sep"></span>
+    <span id="zoneTag">Kos Bu Ratmi</span>
+  </div>
+
+  <div id="actions" class="glass">
+    <button id="btnExitTop" class="act-btn" title="Keluar ke Kota (E)">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="lbl">Keluar</span>
+    </button>
+    <button id="btnList" class="act-btn" title="Fast Travel Lokasi (L)">
+      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="lbl">Lokasi</span>
+    </button>
+    <button id="btnMap" class="act-btn on" title="Tampilkan / Sembunyikan Radar (P)">
+      <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <span class="lbl">Radar</span>
+    </button>
+    <button id="btnCam" class="act-btn" title="Ganti Kamera (V)">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="lbl">Kamera</span>
+    </button>
+    <button id="btnAudio" class="act-btn" title="Suara Ambience (M)">
+      <span id="audioIco" style="display:inline-flex;align-items:center;">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </span>
+      <span class="lbl">Suara</span>
+    </button>
+    <button id="btnWeather" class="act-btn" title="Cuaca: Cerah / Gerimis / Hujan (R)">
+      <svg viewBox="0 0 24 24"><path d="M16 13v8"/><path d="M8 13v8"/><path d="M12 15v8"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
+      <span class="lbl" id="weatherLbl">Cerah</span>
+    </button>
+    <button id="btnCinema" class="act-btn icon-only" title="Mode Sinema / B-Roll (C)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="M2 16h20"/></svg>
+    </button>
+    <button id="btnHelp" class="act-btn icon-only" title="Panduan Kontrol (K)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Toggleable Controls Popover -->
+<div id="hint" class="glass">
+  <div class="hint-title">Kontrol Kota Sukamaju</div>
+  <div id="hint-body">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Jalan / Kendaraan</span>
+    <span><kbd>Shift</kbd></span><span>Lari cepat</span>
+    <span><kbd>Space</kbd></span><span>Lompat / Drift rem tangan</span>
+    <span><kbd>G</kbd></span><span>Sapa warga terdekat</span>
+    <span><kbd>T</kbd></span><span>Ajak warga / dialog teman</span>
+    <span><kbd>F</kbd></span><span>Naik / turun kendaraan</span>
+    <span><kbd>H</kbd></span><span>Klakson kendaraan</span>
+    <span><kbd>E</kbd></span><span>Masuk / keluar bangunan</span>
+    <span><kbd>V</kbd></span><span>Ganti sudut kamera</span>
+    <span><kbd>L</kbd> / <kbd>M</kbd></span><span>Lokasi / Suara kota</span>
+    <span><kbd>R</kbd> / <kbd>C</kbd></span><span>Cuaca hujan / Mode Sinema</span>
+  </div>
+</div>
+
+<!-- GTA-Style Compact Radar Minimap (Bottom-Left) -->
+<div id="map" class="glass">
+  <div class="radar-wrap">
+    <canvas id="mini" width="270" height="270"></canvas>
+    <div class="radar-north">U</div>
+  </div>
+</div>
+
+<!-- Collapsible Fast-Travel Locations Drawer -->
+<div id="list" class="glass">
+  <div id="list-head">
+    <span>Fast Travel • Sukamaju</span>
+    <button id="btnCloseList" class="close-x" aria-label="Tutup">✕</button>
+  </div>
+  <div id="places"></div>
+</div>
+
+<!-- Compact Location Context Card -->
+<div id="info" class="glass">
+  <div id="info-head">
+    <h2 id="iname"></h2>
+    <button id="btnCloseInfo" aria-label="Tutup info">✕</button>
+  </div>
+  <p id="idesc"></p>
+  <p class="ide" id="iide"></p>
+  <button id="btnDoor">🚪 Masuk Bangunan</button>
+</div>
+
+<!-- Non-Obstructing Sleek Top-Center Speech Subtitle Strip -->
+<div id="subtitle-bar" aria-live="polite">
+  <span id="subName"></span>
+  <span id="subText"></span>
+</div>
+
+<!-- Companion Interactive Dialog Box -->
+<div id="comp-dialog" class="glass" role="dialog" aria-live="polite">
+  <div class="cd-head">
+    <span id="cdName" class="cd-name">Bayu</span>
+    <span id="cdTag" class="cd-tag">Teman Jalan</span>
+  </div>
+  <p id="cdText" class="cd-text"></p>
+  <div class="cd-btns">
+    <button id="cdOpt1" class="cd-btn primary"><span class="cd-key">1</span><span id="cdOpt1Lbl">Tetap ikut aku</span></button>
+    <button id="cdOpt2" class="cd-btn wait-btn"><span class="cd-key">2</span><span id="cdOpt2Lbl">Diem di sini dulu!</span></button>
+    <button id="cdOpt3" class="cd-btn leave-btn"><span class="cd-key">3</span><span id="cdOpt3Lbl">Boleh pulang sekarang</span></button>
+  </div>
+</div>
+
+<!-- Centered Game-Style Keycap Action Prompts -->
+<div id="float-prompts">
+  <button id="btnGreet" class="prompt-pill"><span class="prompt-key">G</span><span class="prompt-lbl">Sapa Warga</span></button>
+  <button id="btnInvite" class="prompt-pill"><span class="prompt-key">T</span><span class="prompt-lbl">Ajak Jalan</span></button>
+  <button id="btnRide" class="prompt-pill"><span class="prompt-key">F</span><span class="prompt-lbl">Naik Kendaraan</span></button>
+</div>
+
+<!-- Automotive Digital Speedometer Cluster -->
+<div id="speedo" class="glass">
+  <div class="sp-dial">
+    <svg viewBox="0 0 72 72">
+      <circle class="sp-track" cx="36" cy="36" r="30" stroke-dasharray="150 220"></circle>
+      <circle id="spArc" cx="36" cy="36" r="30"></circle>
+    </svg>
+    <div class="sp-center">
+      <div id="spVal">0</div>
+      <div id="spUnit">KM/H</div>
+    </div>
+  </div>
+  <div id="spMeta">
+    <div id="spName">Motor Matic</div>
+    <div id="spTag">D • Stabil</div>
+    <div class="drv-btns">
+      <button id="btnHorn" class="drv-btn" title="Klakson (H)">📢 Klakson</button>
+      <button id="btnExitRide" class="drv-btn" title="Turun (F)">Turun</button>
+    </div>
+  </div>
+</div>
+
+<div id="cinema-top"></div>
+<div id="cinema-bot"></div>
+<div id="cinema-toast">Mode Sinema Aktif • Tekan C atau Esc untuk keluar</div>
+<div id="fade"></div>
+
+<div id="touch-ui">
+  <div id="joy" aria-label="Joystick jalan"><div id="joy-knob"></div></div>
+  <button id="btnJump" aria-label="Lompat"><span class="ico">▲</span><span>LOMPAT</span></button>
+  <button id="btnSprint" aria-label="Lari"><span class="ico">⚡</span><span>LARI</span></button>
+</div>
+
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="./explore.js"></script>
+</body></html>

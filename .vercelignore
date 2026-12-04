@@ -1,0 +1,9 @@
+node_modules
+*.png
+*.jpg
+*.bat
+serve.mjs
+serve-town.mjs
+shot.mjs
+snap.mjs
+PETA-KOTA.md

@@ -1,0 +1,16 @@
+{
+  "name": "sukamaju-city",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kota Sukamaju — 3D interactive town explorer for Aja Aja Ada",
+  "scripts": {
+    "start": "node serve-town.mjs --open",
+    "serve": "node serve-town.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}
